@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar PV Fault Detection &amp; Classification</title>
+  <style>
+    :root {
+      --navy-dark: #0a2540;
+      --navy-accent: #1e3a8a;
+      --blue-soft: #dbeafe;
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #cbd5e1;
+      --text-muted: #475569;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--navy-dark);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-accent) 100%);
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .topbar p {
+      margin: 0.15rem 0 0;
+      font-size: 0.88rem;
+      color: var(--blue-soft);
+    }
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { background: rgba(255,255,255,0.22); }
+    .btn-primary {
+      background: var(--navy-accent);
+      border-color: var(--navy-accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .container {
+      max-width: 1100px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy-accent);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      color: var(--navy-dark);
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    input[type="url"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    code {
+      background: #e2e8f0;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .embed-wrapper {
+      display: none;
+      width: 100%;
+      height: calc(100vh - 76px);
+    }
+    .embed-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .hidden { display: none !important; }
+    ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+    li { margin-bottom: 0.3rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Solar PV Fault Detection &amp; Classification</h1>
+      <p>Electrical Signal Analysis &amp; Machine Learning Diagnostics</p>
+    </div>
+    <div class="actions">
+      <span id="apiBadge" class="status-pill">Checking Vercel API...</span>
+      <a id="openExternalBtn" class="btn hidden" target="_blank" rel="noopener noreferrer">Open Full Dashboard</a>
+      <button id="toggleSetupBtn" class="btn hidden" type="button">Backend Settings</button>
+    </div>
+  </header>
+
+  <section id="embedSection" class="embed-wrapper">
+    <iframe id="streamlitFrame" title="Solar PV Fault Detection Streamlit Dashboard"></iframe>
+  </section>
+
+  <main id="setupSection" class="container">
+    <div class="grid">
+      <div class="card">
+        <h2>Deployment Architecture</h2>
+        <p>
+          <strong>Vercel Gateway:</strong> Serves this web portal and Python serverless endpoints
+          (<code>/api/health</code>, <code>/api/config</code>, <code>/api/info</code>).
+        </p>
+        <p>
+          <strong>Streamlit ML Backend:</strong> Runs <code>app.py</code> with
+          <code>scikit-learn</code>, <code>scipy</code>, <code>pandas</code>, and persistent WebSocket state
+          on Streamlit Community Cloud or Render.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Connect Live Streamlit Dashboard</h2>
+        <p style="margin-bottom:0.4rem;color:var(--text-muted);">
+          Set <code>STREAMLIT_APP_URL</code> in Vercel Environment Variables for automatic launch,
+          or paste your deployed Streamlit URL below:
+        </p>
+        <form id="backendForm" class="input-row">
+          <input id="backendUrlInput" type="url" placeholder="https://your-app.streamlit.app" required />
+          <button class="btn btn-primary" type="submit">Launch Dashboard</button>
+        </form>
+        <p id="formMessage" style="font-size:0.85rem;color:#b91c1c;margin-top:0.5rem;"></p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Supported GPVS-Faults Classes</h2>
+        <ul id="classList">
+          <li>Loading from <code>/api/info</code>...</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Quick Backend Deploy (1-Step)</h2>
+        <ul>
+          <li><strong>Streamlit Community Cloud:</strong> Connect repo <code>princy-1002/SIP-PROJECT-2</code>, branch <code>main</code>, main file <code>app.py</code>.</li>
+          <li><strong>Render.com:</strong> Deploy using included <code>render.yaml</code> / <code>Procfile</code>.</li>
+          <li><strong>Local Run:</strong> <code>streamlit run app.py</code></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "solar_pv_streamlit_url";
+      const apiBadge = document.getElementById("apiBadge");
+      const embedSection = document.getElementById("embedSection");
+      const setupSection = document.getElementById("setupSection");
+      const streamlitFrame = document.getElementById("streamlitFrame");
+      const openExternalBtn = document.getElementById("openExternalBtn");
+      const toggleSetupBtn = document.getElementById("toggleSetupBtn");
+      const backendForm = document.getElementById("backendForm");
+      const backendUrlInput = document.getElementById("backendUrlInput");
+      const formMessage = document.getElementById("formMessage");
+      const classList = document.getElementById("classList");
+
+      function normalizeUrl(raw) {
+        try {
+          const u = new URL((raw || "").trim());
+          if (u.protocol === "http:" || u.protocol === "https:") {
+            return u.toString().replace(/\/+$/, "");
+          }
+        } catch (_) {}
+        return "";
+      }
+
+      function activateEmbed(url) {
+        const clean = normalizeUrl(url);
+        if (!clean) return;
+        const embedUrl = clean.includes("?") ? `${clean}&embed=true` : `${clean}/?embed=true`;
+        streamlitFrame.src = embedUrl;
+        openExternalBtn.href = clean;
+        openExternalBtn.classList.remove("hidden");
+        toggleSetupBtn.classList.remove("hidden");
+        embedSection.style.display = "block";
+        setupSection.classList.add("hidden");
+        backendUrlInput.value = clean;
+      }
+
+      toggleSetupBtn.addEventListener("click", () => {
+        const showingSetup = !setupSection.classList.contains("hidden");
+        if (showingSetup && streamlitFrame.src) {
+          setupSection.classList.add("hidden");
+          embedSection.style.display = "block";
+        } else {
+          setupSection.classList.remove("hidden");
+          embedSection.style.display = "none";
+        }
+      });
+
+      backendForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        formMessage.textContent = "";
+        const clean = normalizeUrl(backendUrlInput.value);
+        if (!clean) {
+          formMessage.textContent = "Please enter a valid http:// or https:// URL.";
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY, clean);
+        activateEmbed(clean);
+      });
+
+      async function init() {
+        const queryUrl = normalizeUrl(new URLSearchParams(window.location.search).get("backend"));
+        let serverUrl = "";
+
+        try {
+          const [cfgRes, infoRes] = await Promise.all([
+            fetch("/api/config"),
+            fetch("/api/info"),
+          ]);
+          if (cfgRes.ok) {
+            const cfg = await cfgRes.json();
+            serverUrl = normalizeUrl(cfg.streamlitUrl);
+            apiBadge.textContent = "Vercel Python API Online";
+          } else {
+            apiBadge.textContent = "API Status: " + cfgRes.status;
+          }
+          if (infoRes.ok) {
+            const info = await infoRes.json();
+            classList.innerHTML = (info.supportedClasses || [])
+              .map((cls) => `<li><code>${cls}</code></li>`)
+              .join("");
+          }
+        } catch (err) {
+          apiBadge.textContent = "Static Mode (API Offline Locally)";
+        }
+
+        const savedUrl = normalizeUrl(localStorage.getItem(STORAGE_KEY));
+        const target = queryUrl || serverUrl || savedUrl;
+        if (target) {
+          activateEmbed(target);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

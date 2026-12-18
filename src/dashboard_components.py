@@ -166,7 +166,7 @@ def prepare_uploaded_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     for col in clean_df.columns:
         if col in {"experiment_id", "scenario_code", "operation_mode", "source_file", "fault_code", "fault_name"}:
             continue
-        if clean_df[col].dtype == object:
+        if not pd.api.types.is_numeric_dtype(clean_df[col]):
             converted = pd.to_numeric(clean_df[col], errors="coerce")
             if converted.notna().sum() > 0:
                 clean_df[col] = converted

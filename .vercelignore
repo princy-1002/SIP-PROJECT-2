@@ -1,0 +1,10 @@
+# Ignore everything in root by default so Vercel never scans root app.py
+# (Streamlit requires a persistent WebSocket server + >250MB ML dependencies)
+/*
+
+# Allow only Vercel frontend + zero-dependency Python API gateway
+!vercel.json
+!public/
+!public/**
+!api/
+!api/**
